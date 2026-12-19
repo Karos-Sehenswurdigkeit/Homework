@@ -6,6 +6,7 @@ public class GameUniverse
     public double VictoryRadius;
 }
 
+// A helper function to handle collision generally
 public static class Collision
 {
     public void Absorb(Orb largerOrb, Orb smallerOrb)
@@ -16,6 +17,7 @@ public static class Collision
     }
 }
 
+// A helper function to collise the orb if it touches the edge
 public static class Boundary
 {
     public void IsTouchEdge(Orb orbEntity, double UniverseRadius)
@@ -23,6 +25,8 @@ public static class Boundary
     }
 }
 
+// All Orb kinds are of one class
+// For the Sun, use the IsStatic property
 public abstract class Orb
 {
     // HACK
@@ -31,6 +35,7 @@ public abstract class Orb
     // Vote: (please fill in as comment)
     // Needed: XIAO,
     // Not needed:
+    public Vector2 PositionXY { get; set; }
     public bool IsStatic { get; init; }
     public double OrbMass { get; set; }
     public double OrbRadius
