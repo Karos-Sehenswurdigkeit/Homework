@@ -33,7 +33,7 @@ public abstract class Orb
     // Do we need a constructor?
     // I think we need one
     // Vote: (please fill in as comment)
-    // Needed: XIAO,
+    // Needed: XIAO, Mob
     // Not needed:
     public Vector2 PositionXY { get; set; }
     public bool IsStatic { get; init; }
