@@ -1,11 +1,8 @@
 classDiagram
-
-Orb ..|> ICollision
-Orb ..|> IBoundary
-
     class Orb {
         +Guid Id
         +Vector2 PositionXY
+        +Vector2 Velocity
         +float Mass
         +float Radius
         +bool IsStatic
