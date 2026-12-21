@@ -13,7 +13,6 @@ classDiagram
         class IGameSimulation
         class GameWorld
         class Orb
-        class Vec2
         class GameConfig
         class ICollisionResolver
         class IBoundaryRule

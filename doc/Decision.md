@@ -1,6 +1,6 @@
 |  Content  |  Temporary Default  |  Note  |
 |:----------|---------------------|--------|
-|  **Coordinate System**  |  Sun at (0,0), vertical axis as X axis, growing from left to right; Horizontal axis as Y axis, growing from bottom to top  |  The actual variable/field store X value first, then Y  |
+|  **Coordinate System**  |  Sun at (0,0), horizontal axis as X axis, growing from left to right; Vertical axis as Y axis, growing from bottom to top  |  The actual variable/field store X value first, then Y  |
 |  **Numberic Type**  |  Use System.Numerics.Vector2 for data envolving posision, namely PositionXY and VelocityXY  |  |
 |  **Orb ID**  |  `int` assigned by `OrbFactory`  |  Should be deterministic  |
 |  **Mass and Radius**  |  Both are `float`, radius should in sync with mass, one proposed way is to set the setter/getter of radius to be Math.Pow(x, 1/3)  |  |
