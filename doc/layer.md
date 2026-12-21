@@ -32,4 +32,3 @@ classDiagram
     GameWorld --> IBoundaryRule
     GameWorld --> IGravityModel
     GameWorld --> GameConfig
-    Orb --> Vec2
