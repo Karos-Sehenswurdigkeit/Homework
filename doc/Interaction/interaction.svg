@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 676" width="1160" height="676">
+  <defs>
+    <marker id="realizeArrow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M 1 1 L 13 7 L 1 13 Z" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.6"/>
+    </marker>
+    <marker id="dependArrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10.5 6 L 1 10.5" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="assocArrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10.5 6 L 1 10.5" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .title { font: 700 22px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; fill: #0F172A; }
+      .subtitle { font: 400 13px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; fill: #475569; }
+      .stereotype { font: 400 11px Consolas, "Courier New", monospace; }
+      .cls-name { font: 700 14.5px Consolas, "Segoe UI", monospace; }
+      .member { font: 400 12px Consolas, "Microsoft YaHei", "PingFang SC", monospace; fill: #1E293B; }
+      .note { font: 400 11.5px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; fill: #475569; }
+      .edge-label-green { font: 600 11.5px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #15803D; }
+      .edge-label-amber { font: 600 11px Consolas, "Microsoft YaHei", sans-serif; fill: #B45309; }
+      .edge-label-slate { font: 600 11px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #334155; }
+      .legend-text { font: 400 12px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1160" height="676" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="580" y="38" text-anchor="middle" class="title">Game.Core.Interaction 类与接口关系图</text>
+  <text x="580" y="62" text-anchor="middle" class="subtitle">原有契约接口（上） · Module D 新增实现类（中） · 复用工具类与外部工厂接口（下）</text>
+
+  <!-- ==================== Row 1: Original Interfaces ==================== -->
+  <!-- ICollisionResolver -->
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="92" width="330" height="128" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+    <path d="M 40 100 Q 40 92 48 92 L 362 92 Q 370 92 370 100 L 370 142 L 40 142 Z" fill="#DBEAFE"/>
+    <line x1="40" y1="142" x2="370" y2="142" stroke="#93C5FD" stroke-width="1.2"/>
+    <text x="205" y="111" text-anchor="middle" class="stereotype" fill="#1D4ED8">&lt;&lt;interface&gt;&gt;</text>
+    <text x="205" y="131" text-anchor="middle" class="cls-name" fill="#1E3A8A">ICollisionResolver</text>
+    <text x="54" y="166" class="member">+ Resolve(IList&lt;Orb&gt;, GameConfig)</text>
+    <text x="68" y="185" class="member">: IReadOnlyList&lt;AbsorptionEvent&gt;</text>
+    <text x="54" y="207" class="note">契约：检测重叠、动量吸收、标记 IsRemoved</text>
+  </g>
+
+  <!-- IBoundaryRule -->
+  <g filter="url(#cardShadow)">
+    <rect x="415" y="92" width="330" height="128" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+    <path d="M 415 100 Q 415 92 423 92 L 737 92 Q 745 92 745 100 L 745 142 L 415 142 Z" fill="#DBEAFE"/>
+    <line x1="415" y1="142" x2="745" y2="142" stroke="#93C5FD" stroke-width="1.2"/>
+    <text x="580" y="111" text-anchor="middle" class="stereotype" fill="#1D4ED8">&lt;&lt;interface&gt;&gt;</text>
+    <text x="580" y="131" text-anchor="middle" class="cls-name" fill="#1E3A8A">IBoundaryRule</text>
+    <text x="429" y="166" class="member">+ Apply(IList&lt;Orb&gt;, float)</text>
+    <text x="443" y="185" class="member">: IReadOnlyList&lt;BoundaryEvent&gt;</text>
+    <text x="429" y="207" class="note">契约：标记越界非太阳球体，不改列表/状态</text>
+  </g>
+
+  <!-- ISplitService -->
+  <g filter="url(#cardShadow)">
+    <rect x="790" y="92" width="330" height="128" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+    <path d="M 790 100 Q 790 92 798 92 L 1112 92 Q 1120 92 1120 100 L 1120 142 L 790 142 Z" fill="#DBEAFE"/>
+    <line x1="790" y1="142" x2="1120" y2="142" stroke="#93C5FD" stroke-width="1.2"/>
+    <text x="955" y="111" text-anchor="middle" class="stereotype" fill="#1D4ED8">&lt;&lt;interface&gt;&gt;</text>
+    <text x="955" y="131" text-anchor="middle" class="cls-name" fill="#1E3A8A">ISplitService</text>
+    <text x="804" y="166" class="member">+ TrySplit(Orb, Vector2, GameConfig)</text>
+    <text x="818" y="185" class="member">: SplitResult</text>
+    <text x="804" y="207" class="note">契约：仅计算分裂结果，不修改原 player</text>
+  </g>
+
+  <!-- ==================== Realization Arrows ==================== -->
+  <line x1="205" y1="286" x2="205" y2="222" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#realizeArrow)"/>
+  <text x="216" y="259" class="edge-label-green">实现 (implements)</text>
+
+  <line x1="580" y1="286" x2="580" y2="222" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#realizeArrow)"/>
+  <text x="591" y="259" class="edge-label-green">实现 (implements)</text>
+
+  <line x1="955" y1="286" x2="955" y2="222" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#realizeArrow)"/>
+  <text x="966" y="259" class="edge-label-green">实现 (implements)</text>
+
+  <!-- ==================== Row 2: New Implementations ==================== -->
+  <!-- MomentumAbsorptionResolver -->
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="286" width="330" height="156" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+    <path d="M 40 294 Q 40 286 48 286 L 362 286 Q 370 286 370 294 L 370 326 L 40 326 Z" fill="#DCFCE7"/>
+    <line x1="40" y1="326" x2="370" y2="326" stroke="#86EFAC" stroke-width="1.2"/>
+    <text x="205" y="311" text-anchor="middle" class="cls-name" fill="#14532D">MomentumAbsorptionResolver</text>
+    <text x="54" y="346" class="member">- const MassEpsilon = 1e-5f</text>
+    <line x1="40" y1="357" x2="370" y2="357" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="54" y="378" class="member">+ Resolve(orbs, config)</text>
+    <text x="54" y="399" class="member">- TrySelectPair(first, second, ...)</text>
+    <text x="54" y="420" class="member">- Absorb(absorber, absorbed)</text>
+  </g>
+
+  <!-- BoundaryAbsorber -->
+  <g filter="url(#cardShadow)">
+    <rect x="415" y="286" width="330" height="156" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+    <path d="M 415 294 Q 415 286 423 286 L 737 286 Q 745 286 745 294 L 745 326 L 415 326 Z" fill="#DCFCE7"/>
+    <line x1="415" y1="326" x2="745" y2="326" stroke="#86EFAC" stroke-width="1.2"/>
+    <text x="580" y="311" text-anchor="middle" class="cls-name" fill="#14532D">BoundaryAbsorber</text>
+    <text x="429" y="348" class="member">+ Apply(orbs, universeRadius)</text>
+    <line x1="415" y1="361" x2="745" y2="361" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="429" y="384" class="note">· 校验 universeRadius 为有限正数</text>
+    <text x="429" y="405" class="note">· 跳过 IsRemoved 和 IsStatic（太阳豁免）</text>
+    <text x="429" y="426" class="note">· 越界球体调用 MarkRemoved 并记录事件</text>
+  </g>
+
+  <!-- SplitService -->
+  <g filter="url(#cardShadow)">
+    <rect x="790" y="286" width="330" height="156" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+    <path d="M 790 294 Q 790 286 798 286 L 1112 286 Q 1120 286 1120 294 L 1120 326 L 790 326 Z" fill="#DCFCE7"/>
+    <line x1="790" y1="326" x2="1120" y2="326" stroke="#86EFAC" stroke-width="1.2"/>
+    <text x="955" y="311" text-anchor="middle" class="cls-name" fill="#14532D">SplitService</text>
+    <text x="804" y="346" class="member">- readonly IOrbFactory _factory</text>
+    <line x1="790" y1="357" x2="1120" y2="357" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="804" y="378" class="member">+ SplitService(IOrbFactory factory)</text>
+    <text x="804" y="399" class="member">+ TrySplit(player, worldDir, config)</text>
+    <text x="804" y="420" class="member">- ComputeRadius(mass, density)</text>
+  </g>
+
+  <!-- ==================== Dependency & Association Arrows ==================== -->
+  <!-- MomentumAbsorptionResolver -> Geometry -->
+  <path d="M 205 442 L 205 473 L 285 473 L 285 501" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#dependArrow)"/>
+  <rect x="197" y="454" width="96" height="17" rx="3" fill="#F8FAFC"/>
+  <text x="245" y="467" text-anchor="middle" class="edge-label-amber">IsOverlapping</text>
+
+  <!-- BoundaryAbsorber -> Geometry -->
+  <path d="M 580 442 L 580 473 L 455 473 L 455 501" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#dependArrow)"/>
+  <rect x="480" y="454" width="76" height="17" rx="3" fill="#F8FAFC"/>
+  <text x="518" y="467" text-anchor="middle" class="edge-label-amber">IsOutside</text>
+
+  <!-- SplitService -> Geometry -->
+  <path d="M 835 442 L 835 479 L 555 479 L 555 501" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#dependArrow)"/>
+  <rect x="652" y="462" width="94" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="699" y="474" text-anchor="middle" class="edge-label-amber">TryNormalize</text>
+
+  <!-- SplitService -> IOrbFactory (constructor injection) -->
+  <line x1="975" y1="442" x2="975" y2="501" stroke="#334155" stroke-width="1.9" marker-end="url(#assocArrow)"/>
+  <text x="986" y="476" class="edge-label-slate">构造注入 _factory</text>
+
+  <!-- ==================== Row 3: Utility & External Factory ==================== -->
+  <!-- Geometry -->
+  <g filter="url(#cardShadow)">
+    <rect x="160" y="503" width="465" height="126" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+    <path d="M 160 511 Q 160 503 168 503 L 617 503 Q 625 503 625 511 L 625 548 L 160 548 Z" fill="#FEF3C7"/>
+    <line x1="160" y1="548" x2="625" y2="548" stroke="#FCD34D" stroke-width="1.2"/>
+    <text x="392.5" y="520" text-anchor="middle" class="stereotype" fill="#B45309">&lt;&lt;static utility&gt;&gt;</text>
+    <text x="392.5" y="539" text-anchor="middle" class="cls-name" fill="#78350F">Geometry</text>
+    <text x="176" y="568" class="member">+ DistanceSquared(Vector2 a, Vector2 b) : float</text>
+    <text x="176" y="586" class="member">+ IsOverlapping(Orb a, Orb b) : bool</text>
+    <text x="176" y="604" class="member">+ IsOutside(Orb orb, float universeRadius) : bool</text>
+    <text x="176" y="622" class="member">+ TryNormalize(Vector2 v, float eps, out Vector2) : bool</text>
+  </g>
+
+  <!-- IOrbFactory -->
+  <g filter="url(#cardShadow)">
+    <rect x="740" y="503" width="380" height="126" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+    <path d="M 740 511 Q 740 503 748 503 L 1112 503 Q 1120 503 1120 511 L 1120 548 L 740 548 Z" fill="#E2E8F0"/>
+    <line x1="740" y1="548" x2="1120" y2="548" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="930" y="520" text-anchor="middle" class="stereotype" fill="#334155">&lt;&lt;interface · Game.Core.Game&gt;&gt;</text>
+    <text x="930" y="539" text-anchor="middle" class="cls-name" fill="#0F172A">IOrbFactory</text>
+    <text x="756" y="568" class="member">+ CreateSun(GameConfig) : Orb</text>
+    <text x="756" y="586" class="member">+ CreatePlayer(GameConfig, Vector2, Vector2) : Orb</text>
+    <text x="756" y="604" class="member">+ CreateEnemy(GameConfig, Vector2, Vector2, float)</text>
+    <text x="756" y="622" class="member">+ Reset() : void</text>
+  </g>
+
+  <!-- ==================== Legend ==================== -->
+  <g transform="translate(245, 650)">
+    <line x1="0" y1="5" x2="48" y2="5" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#realizeArrow)"/>
+    <text x="58" y="9" class="legend-text">实现接口 (Realization)</text>
+
+    <line x1="230" y1="5" x2="278" y2="5" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#dependArrow)"/>
+    <text x="288" y="9" class="legend-text">调用工具类 (Dependency)</text>
+
+    <line x1="470" y1="5" x2="518" y2="5" stroke="#334155" stroke-width="1.9" marker-end="url(#assocArrow)"/>
+    <text x="528" y="9" class="legend-text">构造注入 / 持有引用 (Association)</text>
+  </g>
+</svg>
