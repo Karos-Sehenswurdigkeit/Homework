@@ -1,0 +1,20 @@
+Game.Core/
+  Models/
+    OrbKind.cs
+    GameStatus.cs
+    IOrbView.cs
+    Orb.cs
+    GameConfig.cs
+    Events.cs
+  Motion/
+    IGravityModel.cs
+    IOrbitInitializer.cs
+  Interaction/
+    ICollisionResolver.cs
+    IBoundaryRule.cs
+    ISplitService.cs
+    Geometry.cs
+  Game/
+    IGameSimulation.cs
+    IWinLoseEvaluator.cs
+    IOrbFactory.cs
