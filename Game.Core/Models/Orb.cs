@@ -1,10 +1,10 @@
 using System.Numerics;
 
-namespace Game.Core.Models;
+namespace Osmos.Core.Models;
 
 /// <summary>
 /// Entity in the simulation. Created only via IOrbFactory (internal ctor).
-/// Mutated only by Game.Core services and GameWorld.
+/// Mutated only by Osmos.Core services and GameWorld.
 /// </summary>
 public sealed class Orb : IOrbView
 {

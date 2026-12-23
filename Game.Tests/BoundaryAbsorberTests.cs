@@ -1,6 +1,6 @@
 using System.Numerics;
-using Game.Core.Interaction;
-using Game.Core.Models;
+using Osmos.Core.Interaction;
+using Osmos.Core.Models;
 using Xunit;
 
 namespace Game.Tests;

@@ -1,6 +1,6 @@
-using Game.Core.Models;
+using Osmos.Core.Models;
 
-namespace Game.Core.Interaction;
+namespace Osmos.Core.Interaction;
 
 /// <summary>
 /// Absorbs non-static orbs that reach or cross the circular universe boundary.

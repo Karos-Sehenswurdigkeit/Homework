@@ -1,4 +1,4 @@
-namespace Game.Core.Models;
+namespace Osmos.Core.Models;
 
 /// <summary>
 /// All tunable constants. No magic numbers in logic.

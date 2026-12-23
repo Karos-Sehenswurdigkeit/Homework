@@ -1,8 +1,8 @@
 using System.Numerics;
-using Game.Core.Game;
-using Game.Core.Models;
+using Osmos.Core.Game;
+using Osmos.Core.Models;
 
-namespace Game.Core.Interaction;
+namespace Osmos.Core.Interaction;
 
 /// <summary>
 /// Computes a player split toward a world-space direction with conservation of momentum.

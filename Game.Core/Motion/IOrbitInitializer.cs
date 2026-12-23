@@ -1,7 +1,7 @@
 using System.Numerics;
-using Game.Core.Models;
+using Osmos.Core.Models;
 
-namespace Game.Core.Motion;
+namespace Osmos.Core.Motion;
 
 public interface IOrbitInitializer
 {

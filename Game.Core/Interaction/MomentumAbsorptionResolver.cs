@@ -1,7 +1,7 @@
 using System.Numerics;
-using Game.Core.Models;
+using Osmos.Core.Models;
 
-namespace Game.Core.Interaction;
+namespace Osmos.Core.Interaction;
 
 /// <summary>
 /// Resolves overlapping orb pairs using instant absorption with conservation of momentum.

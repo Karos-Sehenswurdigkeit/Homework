@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Game.Core.Models;
+namespace Osmos.Core.Models;
 
 public readonly record struct AbsorptionEvent(int AbsorberId, int AbsorbedId);
 

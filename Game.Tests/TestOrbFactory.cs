@@ -1,6 +1,6 @@
 using System.Numerics;
-using Game.Core.Game;
-using Game.Core.Models;
+using Osmos.Core.Game;
+using Osmos.Core.Models;
 
 namespace Game.Tests;
 

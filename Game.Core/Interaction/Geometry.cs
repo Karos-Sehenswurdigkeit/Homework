@@ -1,7 +1,7 @@
 using System.Numerics;
-using Game.Core.Models;
+using Osmos.Core.Models;
 
-namespace Game.Core.Interaction;
+namespace Osmos.Core.Interaction;
 
 /// <summary>Pure geometric predicates. No game rules, no config, no state.</summary>
 public static class Geometry

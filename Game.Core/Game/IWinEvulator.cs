@@ -1,6 +1,6 @@
-using Game.Core.Models;
+using Osmos.Core.Models;
 
-namespace Game.Core.Game;
+namespace Osmos.Core.Game;
 
 public interface IWinLoseEvaluator
 {

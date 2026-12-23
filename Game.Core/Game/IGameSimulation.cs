@@ -1,7 +1,7 @@
 using System.Numerics;
-using Game.Core.Models;
+using Osmos.Core.Models;
 
-namespace Game.Core.Game;
+namespace Osmos.Core.Game;
 
 /// <summary>
 /// The only surface the WPF layer may use to read state and send commands.

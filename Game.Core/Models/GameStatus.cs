@@ -1,4 +1,4 @@
-namespace Game.Core.Models;
+namespace Osmos.Core.Models;
 
 public enum GameStatus
 {
