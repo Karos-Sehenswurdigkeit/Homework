@@ -14,6 +14,4 @@ public interface IOrbView
     Vector2 VelocityXY { get; }
     float Mass { get; }
     float Radius { get; }
-    bool IsStatic { get; }
-    bool IsRemoved { get; }
 }

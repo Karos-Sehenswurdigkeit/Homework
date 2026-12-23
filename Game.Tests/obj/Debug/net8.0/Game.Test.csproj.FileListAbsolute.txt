@@ -1,0 +1,7 @@
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/bin/Debug/net8.0/.msCoverageSourceRootsMapping_Game.Test
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/obj/Debug/net8.0/Game.Test.csproj.AssemblyReference.cache
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/obj/Debug/net8.0/Game.Test.GeneratedMSBuildEditorConfig.editorconfig
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/obj/Debug/net8.0/Game.Test.AssemblyInfoInputs.cache
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/obj/Debug/net8.0/Game.Test.AssemblyInfo.cs
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/obj/Debug/net8.0/Game.Test.csproj.CoreCompileInputs.cache
+/home/geister/Projects/IERG3080_Group_Project/Homework/Game.Tests/obj/Debug/net8.0/Game.Test.sourcelink.json

@@ -7,7 +7,7 @@ public interface IOrbitInitializer
 {
     /// <summary>
     /// Tangential velocity for a stable circular orbit around the sun.
-    /// |v| = sqrt(G * SunMass / r). Direction: clockwise when clockwise == true.
+    /// |v| = sqrt(G * SunMass / r).
     /// </summary>
-    Vector2 ComputeCircularVelocity(Vector2 orbPosition, Orb sun, GameConfig config, bool clockwise = true);
+    Vector2 ComputeCircularVelocity(Orb orb, Orb sun, GameConfig config);
 }
