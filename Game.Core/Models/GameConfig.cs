@@ -28,6 +28,7 @@ public sealed record GameConfig
     public float FixedDeltaSeconds { get; init; } = 0.01f;
     public int RngSeed { get; init; } = 12345;
     public static GameConfig Default { get; } = new();
+    public EqualMassTieRule EqualMassTieRule { get; init; } = EqualMassTieRule.NoAbsorption;
 
     public void Validate()
     {
