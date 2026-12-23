@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Game.Core.Models;
+namespace Osmos.Core.Models;
 
 public readonly record struct AbsorptionEvent(int AbsorberId, int AbsorbedId);
 
@@ -22,7 +22,6 @@ public readonly record struct SplitResult
             NewPlayerMass = newPlayerMass,
             NewPlayerVelocity = newPlayerVelocity
         };
-
     public static SplitResult Fail(string reason) =>
         new() { Success = false, FailureReason = reason };
 }

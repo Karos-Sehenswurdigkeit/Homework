@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Game.Core.Models;
+namespace Osmos.Core.Models;
 
 /// <summary>
 /// Read-only projection of an orb for the UI layer.
