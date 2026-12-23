@@ -1,0 +1,14 @@
+Game.Tests/
+  Game.Tests.csproj
+  Support/
+    TestConfigBuilder.cs
+    TestOrbBuilder.cs
+    AssertNear.cs
+  Models/
+    OrbTests.cs
+    GameConfigTests.cs
+    EventTests.cs
+  Interaction/
+    GeometryTests.cs
+  Contract/
+    DefaultConfigContractTests.cs

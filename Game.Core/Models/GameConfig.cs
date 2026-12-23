@@ -1,3 +1,4 @@
+using System.Numerics;
 namespace Osmos.Core.Models;
 
 /// <summary>
@@ -12,7 +13,7 @@ public sealed record GameConfig
     public float Density { get; init; } = 1f;
     public float GravitationalConstant { get; init; } = 50f;
     public float SunMass { get; init; } = 10000f;
-    public Vector2 SunPosition { get; init; } = Vector2.zero;
+    public Vector2 SunPosition { get; init; } = Vector2.Zero;
     public float MinGravityDistance { get; init; } = 1f;
     public float PlayerInitialMass { get; init; } = 20f;
     public float PlayerInitialOrbitRadius { get; init; } = 200f;
