@@ -1,1 +1,4 @@
 .zed/
+Game.Core/bin/
+Game.Tests/bin/
+Game.Tests/obj/

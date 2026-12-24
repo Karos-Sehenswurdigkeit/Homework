@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Game.Test")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+31843a4f70809573d0ce4e43f61276d3f9e7231d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6acc41e6cf63e844f3f53982f459398cab8aebe8")]
 [assembly: System.Reflection.AssemblyProductAttribute("Game.Test")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Game.Test")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
