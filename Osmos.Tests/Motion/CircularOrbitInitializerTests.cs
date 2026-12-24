@@ -18,12 +18,8 @@ public class CircularOrbitInitializerTests
         MinGravityDistance = 5f
     };
 
-    private readonly Orb _sun = new()
-    {
-        Kind = OrbKind.Sun,
-        Mass = 50f,
-        PositionXY = Vector2.Zero
-    };
+    private readonly Orb _sun = new(0, OrbKind.Sun, 1f, 50f,
+        Vector2.Zero, Vector2.Zero);
 
     private static void AssertVector(
         Vector2 expected, Vector2 actual)
@@ -47,11 +43,8 @@ public class CircularOrbitInitializerTests
     public void CircularVelocityHasCorrectDirectionAndSpeed(
         float x, float y, float expectedX, float expectedY)
     {
-        var orb = new Orb
-        {
-            Kind = OrbKind.Enemy,
-            PositionXY = new Vector2(x, y)
-        };
+        var orb = new Orb(1, OrbKind.Enemy, 1f, 1f,
+            new Vector2(x, y), Vector2.Zero);
 
         Vector2 actual =
             _initializer.ComputeCircularVelocity(
@@ -64,10 +57,8 @@ public class CircularOrbitInitializerTests
     [Fact]
     public void LargerOrbitHasLowerCircularSpeed()
     {
-        var orb = new Orb
-        {
-            PositionXY = new Vector2(100f, 0f)
-        };
+        var orb = new Orb(1, OrbKind.Enemy, 1f, 1f,
+            new Vector2(100f, 0f), Vector2.Zero);
 
         AssertVector(new Vector2(0f, 1f),
             _initializer.ComputeCircularVelocity(
@@ -77,10 +68,8 @@ public class CircularOrbitInitializerTests
     [Fact]
     public void MinimumDistanceMatchesGravityModel()
     {
-        var orb = new Orb
-        {
-            PositionXY = new Vector2(2f, 0f)
-        };
+        var orb = new Orb(1, OrbKind.Enemy, 1f, 1f,
+            new Vector2(2f, 0f), Vector2.Zero);
 
         AssertVector(new Vector2(0f, MathF.Sqrt(8f)),
             _initializer.ComputeCircularVelocity(
@@ -90,10 +79,8 @@ public class CircularOrbitInitializerTests
     [Fact]
     public void CoincidentPositionReturnsZero()
     {
-        var orb = new Orb
-        {
-            PositionXY = Vector2.Zero
-        };
+        var orb = new Orb(1, OrbKind.Enemy, 1f, 1f,
+            Vector2.Zero, Vector2.Zero);
 
         AssertVector(Vector2.Zero,
             _initializer.ComputeCircularVelocity(
@@ -103,11 +90,7 @@ public class CircularOrbitInitializerTests
     [Fact]
     public void StaticOrbReturnsZero()
     {
-        var orb = new Orb
-        {
-            Kind = OrbKind.Sun,
-            PositionXY = new Vector2(25f, 0f)
-        };
+        var orb = _sun;
 
         AssertVector(Vector2.Zero,
             _initializer.ComputeCircularVelocity(
@@ -117,11 +100,9 @@ public class CircularOrbitInitializerTests
     [Fact]
     public void RemovedOrbReturnsZero()
     {
-        var orb = new Orb
-        {
-            IsRemoved = true,
-            PositionXY = new Vector2(25f, 0f)
-        };
+        var orb = new Orb(1, OrbKind.Enemy, 1f, 1f,
+            new Vector2(25f, 0f), Vector2.Zero);
+        orb.MarkRemoved();
 
         AssertVector(Vector2.Zero,
             _initializer.ComputeCircularVelocity(

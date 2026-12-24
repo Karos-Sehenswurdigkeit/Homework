@@ -21,23 +21,16 @@ public class OrbitStabilityTests
             MinGravityDistance = 5f
         };
 
-        var sun = new Orb
-        {
-            Kind = OrbKind.Sun,
-            Mass = 50f,
-            PositionXY = Vector2.Zero
-        };
+        var sun = new Orb(0, OrbKind.Sun, 1f, 50f,
+            Vector2.Zero, Vector2.Zero);
 
-        var orb = new Orb
-        {
-            Kind = OrbKind.Enemy,
-            Mass = 1f,
-            PositionXY = new Vector2(initialRadius, 0f)
-        };
+        var orb = new Orb(1, OrbKind.Enemy, 1f, 1f,
+            new Vector2(initialRadius, 0f), Vector2.Zero);
 
         IGravityModel gravity = new NewtonGravityModel();
         IOrbitInitializer initializer =
             new CircularOrbitInitializer();
+        var integrator = new SymplecticEulerIntegrator();
 
         orb.VelocityXY =
             initializer.ComputeCircularVelocity(
@@ -60,9 +53,7 @@ public class OrbitStabilityTests
             Vector2 acceleration =
                 gravity.ComputeAcceleration(orb, sun, config);
 
-            // Symplectic Euler integration
-            orb.VelocityXY += acceleration * dt;
-            orb.PositionXY += orb.VelocityXY * dt;
+            integrator.Integrate(orb, acceleration, dt);
 
             float radius =
                 Vector2.Distance(orb.PositionXY, sun.PositionXY);
