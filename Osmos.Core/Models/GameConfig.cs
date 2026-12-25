@@ -17,8 +17,8 @@ public sealed record GameConfig
     public float MinGravityDistance { get; init; } = 1f;
     public float PlayerInitialMass { get; init; } = 20f;
     public float PlayerInitialOrbitRadius { get; init; } = 200f;
-    public int EnemyCount { get; init; } = 10;
-    public float EnemyMassMin { get; init; } = 50f;
+    public int EnemyCount { get; init; } = 12;
+    public float EnemyMassMin { get; init; } = 5f;
     public float EnemyMassMax { get; init; } = 700f;
     public float EnemyOrbitRadiusMin { get; init; } = 100f;
     public float EnemyOrbitRadiusMax { get; init; } = 400f;
@@ -29,7 +29,7 @@ public sealed record GameConfig
     public float FixedDeltaSeconds { get; init; } = 0.01f;
     public int RngSeed { get; init; } = 12345;
     public static GameConfig Default { get; } = new();
-    public EqualMassTieRule EqualMassTieRule { get; init; } = EqualMassTieRule.NoAbsorption;
+    public EqualMassTieRule EqualMassTieRule { get; init; } = EqualMassTieRule.LowerIdAbsorbs;
 
     public void Validate()
     {
@@ -50,6 +50,20 @@ public sealed record GameConfig
         Require(SplitEjectionSpeed > 0f, nameof(SplitEjectionSpeed));
         Require(SplitCooldownSeconds >= 0f, nameof(SplitCooldownSeconds));
         Require(FixedDeltaSeconds > 0f && FixedDeltaSeconds <= 0.1f, nameof(FixedDeltaSeconds));
+
+        float sunRadius = MathF.Sqrt(SunMass / (Density * MathF.PI));
+        float playerRadius = MathF.Sqrt(PlayerInitialMass / (Density * MathF.PI));
+        float maxEnemyRadius = MathF.Sqrt(EnemyMassMax / (Density * MathF.PI));
+        float winMass = Density * MathF.PI * WinRadius * WinRadius;
+        float maxTotalMass = PlayerInitialMass + EnemyCount * EnemyMassMax;
+
+        Require(sunRadius > WinRadius, nameof(SunMass));
+        Require(EnemyMassMin < PlayerInitialMass, nameof(EnemyMassMin));
+        Require(EnemyMassMax > PlayerInitialMass, nameof(EnemyMassMax));
+        Require(maxTotalMass >= winMass * 2f, nameof(WinRadius));
+        Require(PlayerInitialOrbitRadius > sunRadius + playerRadius && PlayerInitialOrbitRadius + playerRadius < UniverseRadius, nameof(PlayerInitialOrbitRadius));
+        Require(EnemyOrbitRadiusMin > sunRadius + maxEnemyRadius, nameof(EnemyOrbitRadiusMin));
+        Require(EnemyOrbitRadiusMax + maxEnemyRadius < UniverseRadius, nameof(EnemyOrbitRadiusMax));
     }
     private static void Require(bool condition, string name)
     {

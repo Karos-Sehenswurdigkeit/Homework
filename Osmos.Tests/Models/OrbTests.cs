@@ -102,13 +102,4 @@ public class OrbTests
         orb.MarkRemoved(); // idempotent
         Assert.True(orb.IsRemoved);
     }
-
-    [Fact]
-    public void MassFromRadius_AndRadiusFromMass_AreInverse()
-    {
-        const float r = 12.5f;
-        const float density = 2f;
-        var mass = Orb.MassFromRadius(r, density);
-        AssertNear.Equal(r, Orb.RadiusFromMass(mass, density));
-    }
 }

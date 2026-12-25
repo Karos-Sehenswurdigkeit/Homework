@@ -19,7 +19,7 @@ public sealed class Orb : IOrbView
     public float Mass { get; private set; }
     public bool IsRemoved { get; private set; }
 
-    /// <summary>True iff Kind == Sun; enforced by construction and velocity setter.</summary>
+    /// <summary>True iff Kind == Sun. Its position, mass, radius and zero velocity are invariant.</summary>
     public bool IsStatic => Kind == OrbKind.Sun;
 
     /// <summary>Derived from mass: Radius = sqrt(Mass / (Density * pi)). 2D disc.</summary>
@@ -31,6 +31,8 @@ public sealed class Orb : IOrbView
         internal set
         {
             if (!IsFinite(value)) throw new ArgumentException("Position must be finite.", nameof(value));
+            if (IsStatic && value != Vector2.Zero)
+                throw new InvalidOperationException("The Sun cannot move from the origin.");
             _position = value;
         }
     }
@@ -52,6 +54,8 @@ public sealed class Orb : IOrbView
         if (density <= 0f || !float.IsFinite(density)) throw new ArgumentOutOfRangeException(nameof(density));
         if (mass < MinMass || !float.IsFinite(mass)) throw new ArgumentOutOfRangeException(nameof(mass));
         if (!IsFinite(position)) throw new ArgumentException("Position must be finite.", nameof(position));
+        if (kind == OrbKind.Sun && position != Vector2.Zero)
+            throw new ArgumentException("The Sun must be created at the origin.", nameof(position));
         if (!IsFinite(velocity)) throw new ArgumentException("Velocity must be finite.", nameof(velocity));
 
         Id = id;
@@ -65,22 +69,33 @@ public sealed class Orb : IOrbView
     public void IncreaseMass(float inMass)
     {
         if (inMass < 0f || !float.IsFinite(inMass)) throw new ArgumentOutOfRangeException(nameof(inMass));
+        if (IsStatic && inMass != 0f)
+            throw new InvalidOperationException("The Sun's mass is fixed.");
         Mass += inMass;
     }
 
     public void DecreaseMass(float outMass)
     {
         if (outMass < 0f || !float.IsFinite(outMass)) throw new ArgumentOutOfRangeException(nameof(outMass));
+        if (IsStatic && outMass != 0f)
+            throw new InvalidOperationException("The Sun's mass is fixed.");
         Mass = MathF.Max(MinMass, Mass - outMass);
     }
 
     public void SetMass(float newMass)
     {
         if (newMass < MinMass || !float.IsFinite(newMass)) throw new ArgumentOutOfRangeException(nameof(newMass));
+        if (IsStatic && newMass != Mass)
+            throw new InvalidOperationException("The Sun's mass is fixed.");
         Mass = newMass;
     }
 
-    public void MarkRemoved() => IsRemoved = true;
+    public void MarkRemoved()
+    {
+        if (IsStatic)
+            throw new InvalidOperationException("The Sun cannot be removed.");
+        IsRemoved = true;
+    }
 
     public static bool IsFinite(Vector2 v) => float.IsFinite(v.X) && float.IsFinite(v.Y);
 }

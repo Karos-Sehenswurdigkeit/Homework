@@ -5,7 +5,7 @@ namespace Osmos.Tests.Support;
 public static class TestConfigBuilder
 {
     /// <summary>Small, valid, fast config for unit tests. Always passes Validate().</summary>
-    public static OsmosConfig Small() => new()
+    public static GameConfig Small() => new()
     {
         UniverseRadius = 100f,
         WinRadius = 3f,
@@ -16,8 +16,6 @@ public static class TestConfigBuilder
         PlayerInitialMass = 10f,
         PlayerInitialOrbitRadius = 20f,
         EnemyCount = 4,
-        SmallEnemyCount = 2,
-        LargeEnemyCount = 2,
         EnemyMassMin = 2f,
         EnemyMassMax = 30f,
         EnemyOrbitRadiusMin = 20f,
@@ -30,5 +28,5 @@ public static class TestConfigBuilder
         RngSeed = 1,
         EqualMassTieRule = EqualMassTieRule.LowerIdAbsorbs
     };
-    public static OsmosConfig Default() => OsmosConfig.Default;
+    public static GameConfig Default() => GameConfig.Default;
 }
