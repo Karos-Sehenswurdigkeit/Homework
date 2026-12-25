@@ -1,0 +1,283 @@
+using System.Collections.ObjectModel;
+using System.Numerics;
+using Osmos.Core.Interaction;
+using Osmos.Core.Models;
+using Osmos.Core.Motion;
+
+namespace Osmos.Core.Game;
+
+/// <summary>
+/// Coordinates the fixed-step simulation loop, initial deterministic spawning,
+/// split requests, orb cleanup, win/loss evaluation, and UI-facing events.
+/// </summary>
+public sealed class GameWorld : IGameSimulation
+{
+    private const int MaxSpawnAttempts = 64;
+    private const float SpawnClearancePadding = 1f;
+
+    private readonly IOrbFactory _factory;
+    private readonly IOrbitInitializer _orbitInitializer;
+    private readonly IGravityModel _gravityModel;
+    private readonly SymplecticEulerIntegrator _integrator;
+    private readonly ICollisionResolver _collisionResolver;
+    private readonly IBoundaryRule _boundaryRule;
+    private readonly ISplitService _splitService;
+    private readonly IWinLoseEvaluator _winLoseEvaluator;
+
+    private readonly List<Orb> _orbs = new();
+    private readonly ReadOnlyCollection<Orb> _orbsView;
+    private Orb _sun = null!;
+    private Orb _player = null!;
+    private GameStatus _status;
+    private float _splitCooldownRemaining;
+
+    public GameStatus Status => _status;
+    public GameConfig Config { get; }
+    public IOrbView Player => _player;
+    public IOrbView Sun => _sun;
+    public IReadOnlyList<IOrbView> Orbs => _orbsView;
+    public float UniverseRadius => Config.UniverseRadius;
+    public float WinRadius => Config.WinRadius;
+
+    public event EventHandler<GameEndedEventArgs>? GameEnded;
+    public event EventHandler<OrbAbsorbedEventArgs>? OrbAbsorbed;
+    public event EventHandler<PlayerSplitEventArgs>? PlayerSplit;
+
+    public GameWorld(GameConfig? config = null)
+        : this(
+            config ?? GameConfig.Default,
+            new CircularOrbitInitializer(),
+            new NewtonGravityModel(),
+            new SymplecticEulerIntegrator(),
+            new MomentumAbsorptionResolver(),
+            new BoundaryAbsorber(),
+            new WinLoseEvaluator())
+    {
+    }
+
+    private GameWorld(
+        GameConfig config,
+        IOrbitInitializer orbitInitializer,
+        IGravityModel gravityModel,
+        SymplecticEulerIntegrator integrator,
+        ICollisionResolver collisionResolver,
+        IBoundaryRule boundaryRule,
+        IWinLoseEvaluator winLoseEvaluator)
+        : this(
+            config,
+            CreateDefaultFactory(orbitInitializer, out var factory),
+            orbitInitializer,
+            gravityModel,
+            integrator,
+            collisionResolver,
+            boundaryRule,
+            new SplitService(factory),
+            winLoseEvaluator)
+    {
+    }
+
+    public GameWorld(
+        GameConfig config,
+        IOrbFactory factory,
+        IOrbitInitializer orbitInitializer,
+        IGravityModel gravityModel,
+        SymplecticEulerIntegrator integrator,
+        ICollisionResolver collisionResolver,
+        IBoundaryRule boundaryRule,
+        ISplitService splitService,
+        IWinLoseEvaluator winLoseEvaluator)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(orbitInitializer);
+        ArgumentNullException.ThrowIfNull(gravityModel);
+        ArgumentNullException.ThrowIfNull(integrator);
+        ArgumentNullException.ThrowIfNull(collisionResolver);
+        ArgumentNullException.ThrowIfNull(boundaryRule);
+        ArgumentNullException.ThrowIfNull(splitService);
+        ArgumentNullException.ThrowIfNull(winLoseEvaluator);
+
+        config.Validate();
+
+        Config = config;
+        _factory = factory;
+        _orbitInitializer = orbitInitializer;
+        _gravityModel = gravityModel;
+        _integrator = integrator;
+        _collisionResolver = collisionResolver;
+        _boundaryRule = boundaryRule;
+        _splitService = splitService;
+        _winLoseEvaluator = winLoseEvaluator;
+        _orbsView = _orbs.AsReadOnly();
+
+        Reset();
+    }
+
+    public void Step(float fixedDeltaSeconds)
+    {
+        if (!float.IsFinite(fixedDeltaSeconds) || fixedDeltaSeconds <= 0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(fixedDeltaSeconds), "Time step must be finite and positive.");
+        }
+
+        if (_status != GameStatus.Running)
+        {
+            return;
+        }
+
+        _splitCooldownRemaining = MathF.Max(0f, _splitCooldownRemaining - fixedDeltaSeconds);
+
+        // 1. Gravity + symplectic Euler integration (Sun is static and skipped by the integrator).
+        for (int i = 0; i < _orbs.Count; i++)
+        {
+            Orb orb = _orbs[i];
+            Vector2 acceleration = _gravityModel.ComputeAcceleration(orb, _sun, Config);
+            _integrator.Integrate(orb, acceleration, fixedDeltaSeconds);
+        }
+
+        // 2. Pairwise collisions and momentum-conserving absorption.
+        IReadOnlyList<AbsorptionEvent> absorptionEvents = _collisionResolver.Resolve(_orbs, Config);
+
+        // 3. Universe boundary removal (Sun exempt).
+        _ = _boundaryRule.Apply(_orbs, Config.UniverseRadius);
+
+        // 4. Remove inactive orbs so Orbs only exposes active entities.
+        _orbs.RemoveAll(orb => orb.IsRemoved);
+
+        // 5. Notify listeners of absorptions.
+        for (int i = 0; i < absorptionEvents.Count; i++)
+        {
+            AbsorptionEvent evt = absorptionEvents[i];
+            OrbAbsorbed?.Invoke(this, new OrbAbsorbedEventArgs(evt.AbsorberId, evt.AbsorbedId));
+        }
+
+        // 6. Evaluate end state; Lost takes priority and GameEnded fires only once.
+        GameStatus nextStatus = _winLoseEvaluator.Evaluate(_player, Config);
+        if (nextStatus != GameStatus.Running)
+        {
+            _status = nextStatus;
+            GameEnded?.Invoke(this, new GameEndedEventArgs(nextStatus));
+        }
+    }
+
+    public SplitResult RequestSplit(Vector2 worldDirection)
+    {
+        if (_status != GameStatus.Running)
+        {
+            return SplitResult.Fail("Game is not running.");
+        }
+
+        if (_splitCooldownRemaining > 0f)
+        {
+            return SplitResult.Fail("Split is on cooldown.");
+        }
+
+        SplitResult result = _splitService.TrySplit(_player, worldDirection, Config);
+        if (!result.Success || result.NewEnemy is null)
+        {
+            return result;
+        }
+
+        _player.SetMass(result.NewPlayerMass);
+        _player.VelocityXY = result.NewPlayerVelocity;
+        _orbs.Add(result.NewEnemy);
+        _splitCooldownRemaining = Config.SplitCooldownSeconds;
+
+        PlayerSplit?.Invoke(this, new PlayerSplitEventArgs(result.NewEnemy.Id));
+        return result;
+    }
+
+    public void Reset()
+    {
+        _orbs.Clear();
+        _status = GameStatus.Running;
+        _splitCooldownRemaining = 0f;
+
+        if (_factory is OrbFactory orbFactory)
+        {
+            orbFactory.Reset();
+        }
+
+        _sun = _factory.CreateSun(Config);
+        _player = _factory.CreatePlayer(Config);
+        _orbs.Add(_sun);
+        _orbs.Add(_player);
+
+        var rng = new Random(Config.RngSeed);
+        for (int i = 0; i < Config.EnemyCount; i++)
+        {
+            float mass = SampleEnemyMass(rng, i);
+            float radius = MathF.Sqrt(mass / (Config.Density * MathF.PI));
+            Vector2 position = SampleNonOverlappingPosition(rng, radius);
+
+            Orb enemy = _factory.CreateEnemy(Config, position, Vector2.Zero, mass);
+            enemy.VelocityXY = _orbitInitializer.ComputeCircularVelocity(enemy, _sun, Config);
+            _orbs.Add(enemy);
+        }
+    }
+
+    private float SampleEnemyMass(Random rng, int enemyIndex)
+    {
+        // Guarantee at least one smaller and one larger enemy when EnemyCount >= 2.
+        if (enemyIndex == 0)
+        {
+            float upper = MathF.Min(Config.EnemyMassMax, Config.PlayerInitialMass * 0.95f);
+            return SampleRange(rng, Config.EnemyMassMin, MathF.Max(Config.EnemyMassMin, upper));
+        }
+
+        if (enemyIndex == 1)
+        {
+            float lower = MathF.Max(Config.EnemyMassMin, Config.PlayerInitialMass * 1.05f);
+            return SampleRange(rng, MathF.Min(lower, Config.EnemyMassMax), Config.EnemyMassMax);
+        }
+
+        return SampleRange(rng, Config.EnemyMassMin, Config.EnemyMassMax);
+    }
+
+    private Vector2 SampleNonOverlappingPosition(Random rng, float candidateRadius)
+    {
+        Vector2 candidate = Vector2.Zero;
+
+        for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
+        {
+            float orbitRadius = SampleRange(rng, Config.EnemyOrbitRadiusMin, Config.EnemyOrbitRadiusMax);
+            float angle = SampleRange(rng, 0f, MathF.Tau);
+            candidate = new Vector2(orbitRadius * MathF.Cos(angle), orbitRadius * MathF.Sin(angle));
+
+            bool overlaps = false;
+            for (int i = 0; i < _orbs.Count; i++)
+            {
+                Orb existing = _orbs[i];
+                float minDistance = existing.Radius + candidateRadius + SpawnClearancePadding;
+                if (Geometry.DistanceSquared(candidate, existing.PositionXY) <= minDistance * minDistance)
+                {
+                    overlaps = true;
+                    break;
+                }
+            }
+
+            if (!overlaps)
+            {
+                return candidate;
+            }
+        }
+
+        return candidate;
+    }
+
+    private static float SampleRange(Random rng, float min, float max)
+    {
+        if (max <= min)
+        {
+            return min;
+        }
+
+        return min + (float)rng.NextDouble() * (max - min);
+    }
+
+    private static IOrbFactory CreateDefaultFactory(IOrbitInitializer orbitInitializer, out IOrbFactory factory)
+    {
+        factory = new OrbFactory(orbitInitializer);
+        return factory;
+    }
+}
