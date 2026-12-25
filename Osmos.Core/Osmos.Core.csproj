@@ -6,6 +6,6 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Game.Tests" />
+    <InternalsVisibleTo Include="Osmos.Tests" />
   </ItemGroup>
 </Project>
