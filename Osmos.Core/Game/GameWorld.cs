@@ -17,6 +17,8 @@ public sealed class GameWorld : IGameSimulation
     private const int MaxFallbackRings = 64;
     private const int MinFallbackAngles = 16;
     private const int MaxFallbackAngles = 128;
+    private const float SmallEnemyRatio = 0.6f;
+    private const float BridgeEnemyRatio = 0.6f;
     private const float SmallEnemyMaxRatio = 0.85f;
     private const float NearPlayerOrbitHalfSpan = 35f;
     private const float NearPlayerAngleMinRad = 0.17453292f; // 10 degrees
@@ -227,13 +229,15 @@ public sealed class GameWorld : IGameSimulation
     }
 
     private static int GetSmallEnemyCount(int enemyCount) =>
-        enemyCount >= 2 ? Math.Max(1, enemyCount / 4) : enemyCount;
+        enemyCount >= 2
+            ? Math.Min(enemyCount - 1, Math.Max(1, (int)MathF.Ceiling(enemyCount * SmallEnemyRatio)))
+            : enemyCount;
 
     private float SampleEnemyMass(Random rng, int enemyIndex, int smallCount)
     {
         int enemyCount = Config.EnemyCount;
 
-        // Early-game food: guarantee ~25% of enemies start clearly smaller than the player.
+        // Early-game food: guarantee at least 60% of enemies start clearly smaller than the player.
         if (enemyIndex < smallCount)
         {
             float upper = MathF.Min(Config.EnemyMassMax, Config.PlayerInitialMass * SmallEnemyMaxRatio);
@@ -244,8 +248,7 @@ public sealed class GameWorld : IGameSimulation
         int offset = enemyIndex - smallCount;
         float bridgeStart = MathF.Min(Config.EnemyMassMax, MathF.Max(Config.EnemyMassMin, Config.PlayerInitialMass * 1.05f));
         float bridgeEnd = MathF.Max(bridgeStart, Config.EnemyMassMax * 0.6f);
-        int largeCount = remaining / 2;
-        int bridgeCount = remaining - largeCount;
+        int bridgeCount = Math.Max(1, (int)MathF.Ceiling(remaining * BridgeEnemyRatio));
 
         // Mid-game stepping stones: geometric bands from just above player mass to 60% of max mass.
         if (offset < bridgeCount)

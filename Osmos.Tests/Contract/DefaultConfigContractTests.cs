@@ -34,7 +34,9 @@ public class DefaultConfigContractTests
     {
         var baseCfg = GameConfig.Default;
         float winMass = MassFromRadius(baseCfg.WinRadius, baseCfg.Density);
-        int expectedMinSmall = Math.Max(1, baseCfg.EnemyCount / 4);
+        int expectedMinSmall = Math.Min(
+            baseCfg.EnemyCount - 1,
+            Math.Max(1, (int)MathF.Ceiling(baseCfg.EnemyCount * 0.6f)));
 
         for (int seed = 0; seed < 50; seed++)
         {
