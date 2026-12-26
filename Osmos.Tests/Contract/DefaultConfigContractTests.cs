@@ -48,6 +48,12 @@ public class DefaultConfigContractTests
             Assert.True(totalDynamicMass >= winMass * 1.25f,
                 $"Seed {seed}: total dynamic mass {totalDynamicMass:F1} is too close to win mass {winMass:F1}.");
 
+            float nearestSmallDistance = enemies
+                .Where(e => e.Mass <= baseCfg.PlayerInitialMass * 0.85f)
+                .Min(e => System.Numerics.Vector2.Distance(e.PositionXY, world.Player.PositionXY));
+            Assert.True(nearestSmallDistance <= 160f,
+                $"Seed {seed}: nearest clearly smaller enemy is too far ({nearestSmallDistance:F1} units).");
+
             float reachableMass = world.Player.Mass;
             foreach (float enemyMass in enemies.Select(e => e.Mass).OrderBy(m => m))
             {
