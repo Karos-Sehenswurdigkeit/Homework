@@ -1,4 +1,4 @@
-Game.Core/
+Osmos.Core/
   Models/
     OrbKind.cs
     GameStatus.cs

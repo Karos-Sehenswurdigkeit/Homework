@@ -1,1 +1,5 @@
 .zed/
+Osmos.Core/bin/
+Osmos.Tests/bin/
+Osmos.Tests/obj/
+Osmos.Core/obj/

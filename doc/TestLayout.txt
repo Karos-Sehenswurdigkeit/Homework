@@ -1,5 +1,5 @@
-Game.Tests/
-  Game.Tests.csproj
+Osmos.Tests/
+  Osmos.Tests.csproj
   Support/
     TestConfigBuilder.cs
     TestOrbBuilder.cs
