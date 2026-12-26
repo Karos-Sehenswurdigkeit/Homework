@@ -8,14 +8,14 @@ namespace Osmos.Core.Models;
 public sealed record GameConfig
 {
     public float UniverseRadius { get; init; } = 1000f;
-    public float WinRadius { get; init; } = 28f;
+    public float WinRadius { get; init; } = 22f;
     public float Density { get; init; } = 1f;
     public float GravitationalConstant { get; init; } = 50f;
     public float SunMass { get; init; } = 10000f;
     public float MinGravityDistance { get; init; } = 1f;
     public float PlayerInitialMass { get; init; } = 20f;
     public float PlayerInitialOrbitRadius { get; init; } = 200f;
-    public int EnemyCount { get; init; } = 16;
+    public int EnemyCount { get; init; } = 20;
     public float EnemyMassMin { get; init; } = 5f;
     public float EnemyMassMax { get; init; } = 700f;
     public float EnemyOrbitRadiusMin { get; init; } = 100f;
