@@ -13,8 +13,8 @@ public sealed record GameConfig
     public float GravitationalConstant { get; init; } = 50f;
     public float SunMass { get; init; } = 10000f;
     public float MinGravityDistance { get; init; } = 1f;
-    public float PlayerInitialMass { get; init; } = 80f;
-    public float PlayerInitialOrbitRadius { get; init; } = 400f;
+    public float PlayerInitialMass { get; init; } = 120f;
+    public float PlayerInitialOrbitRadius { get; init; } = 200f;
     public int EnemyCount { get; init; } = 20;
     public float EnemyMassMin { get; init; } = 5f;
     public float EnemyMassMax { get; init; } = 700f;
