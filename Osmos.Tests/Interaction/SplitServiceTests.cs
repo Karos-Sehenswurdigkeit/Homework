@@ -87,7 +87,7 @@ public sealed class SplitServiceTests
     [Fact]
     public void TrySplit_MassBelowMinimum_FailsWithoutConsumingFactoryId()
     {
-        var config = GameConfig.Default with { SplitMinPlayerMass = 19f };
+        var config = GameConfig.Default with { SplitMinPlayerMass = GameConfig.Default.PlayerInitialMass - 1f };
         var factory = new TestOrbFactory();
         var service = new SplitService(factory);
 

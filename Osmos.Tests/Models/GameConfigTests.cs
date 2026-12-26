@@ -69,14 +69,14 @@ public class GameConfigTests
     [Fact]
     public void Validate_Throws_WhenNoRedEnemyPossible()
     {
-        var bad = GameConfig.Default with { EnemyMassMax = 10f }; // < PlayerInitialMass (20)
+        var bad = GameConfig.Default with { EnemyMassMax = 10f }; // < PlayerInitialMass (80)
         Assert.Throws<ArgumentException>(() => bad.Validate());
     }
 
     [Fact]
     public void Validate_Throws_WhenNoPurpleEnemyPossible()
     {
-        var bad = GameConfig.Default with { EnemyMassMin = 500f }; // > PlayerInitialMass (20)
+        var bad = GameConfig.Default with { EnemyMassMin = 500f }; // > PlayerInitialMass (80)
         Assert.Throws<ArgumentException>(() => bad.Validate());
     }
 
