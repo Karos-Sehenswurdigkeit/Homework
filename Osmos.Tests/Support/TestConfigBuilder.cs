@@ -25,8 +25,7 @@ public static class TestConfigBuilder
         SplitEjectionSpeed = 10f,
         SplitCooldownSeconds = 0.1f,
         FixedDeltaSeconds = 0.01f,
-        RngSeed = 1,
-        EqualMassTieRule = EqualMassTieRule.LowerIdAbsorbs
+        RngSeed = 1
     };
     public static GameConfig Default() => GameConfig.Default;
 }

@@ -1,4 +1,3 @@
-using System.Numerics;
 namespace Osmos.Core.Models;
 
 /// <summary>
@@ -13,7 +12,6 @@ public sealed record GameConfig
     public float Density { get; init; } = 1f;
     public float GravitationalConstant { get; init; } = 50f;
     public float SunMass { get; init; } = 10000f;
-    public Vector2 SunPosition { get; init; } = Vector2.Zero;
     public float MinGravityDistance { get; init; } = 1f;
     public float PlayerInitialMass { get; init; } = 20f;
     public float PlayerInitialOrbitRadius { get; init; } = 200f;
@@ -29,7 +27,6 @@ public sealed record GameConfig
     public float FixedDeltaSeconds { get; init; } = 0.01f;
     public int RngSeed { get; init; } = 12345;
     public static GameConfig Default { get; } = new();
-    public EqualMassTieRule EqualMassTieRule { get; init; } = EqualMassTieRule.LowerIdAbsorbs;
 
     public void Validate()
     {

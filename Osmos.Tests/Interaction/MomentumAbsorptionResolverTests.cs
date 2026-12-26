@@ -81,12 +81,6 @@ public sealed class MomentumAbsorptionResolverTests
     }
 
     [Fact]
-    public void DefaultConfig_UsesLowerIdEqualMassTieRule()
-    {
-        Assert.Equal(EqualMassTieRule.LowerIdAbsorbs, GameConfig.Default.EqualMassTieRule);
-    }
-
-    [Fact]
     public void Resolve_EqualMassPlayerAndEnemy_PlayerWithLowerIdAbsorbs()
     {
         var config = GameConfig.Default;

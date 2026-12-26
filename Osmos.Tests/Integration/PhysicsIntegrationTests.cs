@@ -36,8 +36,7 @@ public sealed class PhysicsIntegrationTests
         SplitFraction = 0.25f,
         SplitMinPlayerMass = 5f,
         SplitEjectionSpeed = 80f,
-        FixedDeltaSeconds = 0.01f,
-        EqualMassTieRule = EqualMassTieRule.LowerIdAbsorbs
+        FixedDeltaSeconds = 0.01f
     };
 
     private void InitializeOrbit(Orb orb, Orb sun, GameConfig config)

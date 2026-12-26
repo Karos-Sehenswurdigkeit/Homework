@@ -95,10 +95,4 @@ public class GameConfigTests
         var bad = GameConfig.Default with { SunMass = 100f, WinRadius = 35f };
         Assert.Throws<ArgumentException>(() => bad.Validate());
     }
-
-    [Fact]
-    public void Default_EqualMassTieRule_IsLowerIdAbsorbs()
-    {
-        Assert.Equal(EqualMassTieRule.LowerIdAbsorbs, GameConfig.Default.EqualMassTieRule);
-    }
 }
