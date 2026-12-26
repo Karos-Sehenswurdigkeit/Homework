@@ -9,7 +9,7 @@ namespace Osmos.Core.Models;
 public sealed record GameConfig
 {
     public float UniverseRadius { get; init; } = 1000f;
-    public float WinRadius { get; init; } = 35f;
+    public float WinRadius { get; init; } = 28f;
     public float Density { get; init; } = 1f;
     public float GravitationalConstant { get; init; } = 50f;
     public float SunMass { get; init; } = 10000f;
@@ -17,7 +17,7 @@ public sealed record GameConfig
     public float MinGravityDistance { get; init; } = 1f;
     public float PlayerInitialMass { get; init; } = 20f;
     public float PlayerInitialOrbitRadius { get; init; } = 200f;
-    public int EnemyCount { get; init; } = 12;
+    public int EnemyCount { get; init; } = 16;
     public float EnemyMassMin { get; init; } = 5f;
     public float EnemyMassMax { get; init; } = 700f;
     public float EnemyOrbitRadiusMin { get; init; } = 100f;
@@ -55,12 +55,12 @@ public sealed record GameConfig
         float playerRadius = MathF.Sqrt(PlayerInitialMass / (Density * MathF.PI));
         float maxEnemyRadius = MathF.Sqrt(EnemyMassMax / (Density * MathF.PI));
         float winMass = Density * MathF.PI * WinRadius * WinRadius;
-        float maxTotalMass = PlayerInitialMass + EnemyCount * EnemyMassMax;
+        float expectedTotalMass = PlayerInitialMass + EnemyCount * (EnemyMassMin + EnemyMassMax) * 0.5f;
 
         Require(sunRadius > WinRadius, nameof(SunMass));
         Require(EnemyMassMin < PlayerInitialMass, nameof(EnemyMassMin));
         Require(EnemyMassMax > PlayerInitialMass, nameof(EnemyMassMax));
-        Require(maxTotalMass >= winMass * 2f, nameof(WinRadius));
+        Require(expectedTotalMass >= winMass * 1.5f, nameof(WinRadius));
         Require(PlayerInitialOrbitRadius > sunRadius + playerRadius && PlayerInitialOrbitRadius + playerRadius < UniverseRadius, nameof(PlayerInitialOrbitRadius));
         Require(EnemyOrbitRadiusMin > sunRadius + maxEnemyRadius, nameof(EnemyOrbitRadiusMin));
         Require(EnemyOrbitRadiusMax + maxEnemyRadius < UniverseRadius, nameof(EnemyOrbitRadiusMax));

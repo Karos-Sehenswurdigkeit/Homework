@@ -387,6 +387,45 @@ public sealed class GameWorldTests
         Assert.Single(splitEvents);
     }
 
+    [Fact]
+    public void Reset_WithSingleRingDenseConfig_PlacesAllEnemiesWithoutOverlap()
+    {
+        var config = GameConfig.Default with
+        {
+            EnemyCount = 16,
+            EnemyOrbitRadiusMin = 200f,
+            EnemyOrbitRadiusMax = 200f
+        };
+
+        var world = new GameWorld(config);
+
+        for (int i = 0; i < world.Orbs.Count; i++)
+        {
+            for (int j = i + 1; j < world.Orbs.Count; j++)
+            {
+                float radiusSum = world.Orbs[i].Radius + world.Orbs[j].Radius;
+                float distSq = Geometry.DistanceSquared(world.Orbs[i].PositionXY, world.Orbs[j].PositionXY);
+                Assert.True(distSq > radiusSum * radiusSum,
+                    $"Orbs {world.Orbs[i].Id} and {world.Orbs[j].Id} overlap on dense ring.");
+            }
+        }
+    }
+
+    [Fact]
+    public void Reset_WhenAnnulusCannotFitAllOrbs_ThrowsInvalidOperationException()
+    {
+        var config = GameConfig.Default with
+        {
+            EnemyCount = 40,
+            EnemyMassMin = 5f,
+            EnemyMassMax = 700f,
+            EnemyOrbitRadiusMin = 100f,
+            EnemyOrbitRadiusMax = 100f
+        };
+
+        Assert.Throws<InvalidOperationException>(() => new GameWorld(config));
+    }
+
     private sealed class ZeroGravityModel : IGravityModel
     {
         public Vector2 ComputeAcceleration(Orb orb, Orb sun, GameConfig config) => Vector2.Zero;

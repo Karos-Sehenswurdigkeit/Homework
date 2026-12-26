@@ -14,6 +14,9 @@ public sealed class GameWorld : IGameSimulation
 {
     private const int MaxSpawnAttempts = 64;
     private const float SpawnClearancePadding = 1f;
+    private const int MaxFallbackRings = 64;
+    private const int MinFallbackAngles = 16;
+    private const int MaxFallbackAngles = 128;
 
     private readonly IOrbFactory _factory;
     private readonly IOrbitInitializer _orbitInitializer;
@@ -218,51 +221,116 @@ public sealed class GameWorld : IGameSimulation
 
     private float SampleEnemyMass(Random rng, int enemyIndex)
     {
-        // Guarantee at least one smaller and one larger enemy when EnemyCount >= 2.
-        if (enemyIndex == 0)
+        int enemyCount = Config.EnemyCount;
+        int smallCount = enemyCount >= 2 ? Math.Max(1, enemyCount / 4) : enemyCount;
+
+        // Early-game food: guarantee ~25% of enemies start strictly smaller than the player.
+        if (enemyIndex < smallCount)
         {
             float upper = MathF.Min(Config.EnemyMassMax, Config.PlayerInitialMass * 0.95f);
             return SampleRange(rng, Config.EnemyMassMin, MathF.Max(Config.EnemyMassMin, upper));
         }
 
-        if (enemyIndex == 1)
+        int remaining = enemyCount - smallCount;
+        int offset = enemyIndex - smallCount;
+        float bridgeStart = MathF.Min(Config.EnemyMassMax, MathF.Max(Config.EnemyMassMin, Config.PlayerInitialMass * 1.05f));
+        float bridgeEnd = MathF.Max(bridgeStart, Config.EnemyMassMax * 0.6f);
+        int largeCount = remaining / 2;
+        int bridgeCount = remaining - largeCount;
+
+        // Mid-game stepping stones: geometric bands from just above player mass to 60% of max mass.
+        if (offset < bridgeCount)
         {
-            float lower = MathF.Max(Config.EnemyMassMin, Config.PlayerInitialMass * 1.05f);
-            return SampleRange(rng, MathF.Min(lower, Config.EnemyMassMax), Config.EnemyMassMax);
+            float ratio = MathF.Max(1f, bridgeEnd / bridgeStart);
+            float t0 = offset / (float)bridgeCount;
+            float t1 = (offset + 1) / (float)bridgeCount;
+            float lower = MathF.Min(Config.EnemyMassMax, MathF.Max(Config.EnemyMassMin, bridgeStart * MathF.Pow(ratio, t0)));
+            float upper = MathF.Min(Config.EnemyMassMax, MathF.Max(lower, bridgeStart * MathF.Pow(ratio, t1)));
+            return SampleRange(rng, lower, upper);
         }
 
-        return SampleRange(rng, Config.EnemyMassMin, Config.EnemyMassMax);
+        // Late-game orbs: upper band guarantees comfortable mass headroom above win mass.
+        float largeLower = MathF.Min(Config.EnemyMassMax, MathF.Max(bridgeStart, bridgeEnd));
+        return SampleRange(rng, largeLower, Config.EnemyMassMax);
     }
 
     private Vector2 SampleNonOverlappingPosition(Random rng, float candidateRadius)
     {
-        Vector2 candidate = Vector2.Zero;
-
         for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
         {
             float orbitRadius = SampleRange(rng, Config.EnemyOrbitRadiusMin, Config.EnemyOrbitRadiusMax);
             float angle = SampleRange(rng, 0f, MathF.Tau);
-            candidate = new Vector2(orbitRadius * MathF.Cos(angle), orbitRadius * MathF.Sin(angle));
+            var candidate = new Vector2(orbitRadius * MathF.Cos(angle), orbitRadius * MathF.Sin(angle));
 
-            bool overlaps = false;
-            for (int i = 0; i < _orbs.Count; i++)
-            {
-                Orb existing = _orbs[i];
-                float minDistance = existing.Radius + candidateRadius + SpawnClearancePadding;
-                if (Geometry.DistanceSquared(candidate, existing.PositionXY) <= minDistance * minDistance)
-                {
-                    overlaps = true;
-                    break;
-                }
-            }
-
-            if (!overlaps)
+            if (!HasOverlap(candidate, candidateRadius, SpawnClearancePadding))
             {
                 return candidate;
             }
         }
 
-        return candidate;
+        if (TryFindPositionInGrid(candidateRadius, SpawnClearancePadding, out Vector2 paddedPosition))
+        {
+            return paddedPosition;
+        }
+
+        if (TryFindPositionInGrid(candidateRadius, 0f, out Vector2 tightPosition))
+        {
+            return tightPosition;
+        }
+
+        throw new InvalidOperationException(
+            $"Unable to place enemy orb (radius {candidateRadius:F2}) without overlapping existing orbs.");
+    }
+
+    private bool TryFindPositionInGrid(float candidateRadius, float padding, out Vector2 position)
+    {
+        float minOrbit = Config.EnemyOrbitRadiusMin;
+        float maxOrbit = Config.EnemyOrbitRadiusMax;
+        float span = maxOrbit - minOrbit;
+        float spacing = MathF.Max(1f, candidateRadius + padding);
+        int ringCount = span <= 0f
+            ? 1
+            : Math.Clamp((int)MathF.Ceiling(span / spacing) + 1, 2, MaxFallbackRings);
+
+        for (int ring = 0; ring < ringCount; ring++)
+        {
+            float t = ringCount == 1 ? 0f : ring / (float)(ringCount - 1);
+            float orbitRadius = minOrbit + span * t;
+            int angleCount = Math.Clamp(
+                (int)MathF.Ceiling(MathF.Tau * orbitRadius / spacing),
+                MinFallbackAngles,
+                MaxFallbackAngles);
+
+            for (int a = 0; a < angleCount; a++)
+            {
+                float angle = MathF.Tau * a / angleCount;
+                var candidate = new Vector2(orbitRadius * MathF.Cos(angle), orbitRadius * MathF.Sin(angle));
+
+                if (!HasOverlap(candidate, candidateRadius, padding))
+                {
+                    position = candidate;
+                    return true;
+                }
+            }
+        }
+
+        position = Vector2.Zero;
+        return false;
+    }
+
+    private bool HasOverlap(Vector2 candidate, float candidateRadius, float padding)
+    {
+        for (int i = 0; i < _orbs.Count; i++)
+        {
+            Orb existing = _orbs[i];
+            float minDistance = existing.Radius + candidateRadius + padding;
+            if (Geometry.DistanceSquared(candidate, existing.PositionXY) <= minDistance * minDistance)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static float SampleRange(Random rng, float min, float max)

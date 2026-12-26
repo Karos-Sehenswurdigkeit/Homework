@@ -1,3 +1,4 @@
+using Osmos.Core.Game;
 using Osmos.Core.Models;
 using Xunit;
 
@@ -26,5 +27,42 @@ public class DefaultConfigContractTests
             "Start must contain both purple (< player) and red (> player) enemies.");
         Assert.True(RadiusFromMass(cfg.SunMass, cfg.Density) > cfg.WinRadius,
             "Sun must be larger than win radius.");
+    }
+
+    [Fact]
+    public void Default_AcrossManySeeds_HasEarlyFoodNoMassWallAndEnoughTotalMass()
+    {
+        var baseCfg = GameConfig.Default;
+        float winMass = MassFromRadius(baseCfg.WinRadius, baseCfg.Density);
+        int expectedMinSmall = Math.Max(1, baseCfg.EnemyCount / 4);
+
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var world = new GameWorld(baseCfg with { RngSeed = seed });
+            var enemies = world.Orbs.Where(o => o.Kind == OrbKind.Enemy).ToList();
+            float totalDynamicMass = world.Player.Mass + enemies.Sum(o => o.Mass);
+            int smallCount = enemies.Count(e => e.Mass < world.Player.Mass);
+
+            Assert.True(smallCount >= expectedMinSmall,
+                $"Seed {seed}: expected at least {expectedMinSmall} smaller enemies, got {smallCount}.");
+            Assert.True(totalDynamicMass >= winMass * 1.25f,
+                $"Seed {seed}: total dynamic mass {totalDynamicMass:F1} is too close to win mass {winMass:F1}.");
+
+            float reachableMass = world.Player.Mass;
+            foreach (float enemyMass in enemies.Select(e => e.Mass).OrderBy(m => m))
+            {
+                if (reachableMass >= winMass)
+                {
+                    break;
+                }
+
+                Assert.True(enemyMass <= reachableMass,
+                    $"Seed {seed}: mass wall at enemy {enemyMass:F1} while player mass is {reachableMass:F1}.");
+                reachableMass += enemyMass;
+            }
+
+            Assert.True(reachableMass >= winMass,
+                $"Seed {seed}: player could only reach {reachableMass:F1} < win mass {winMass:F1}.");
+        }
     }
 }
