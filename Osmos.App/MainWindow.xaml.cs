@@ -19,8 +19,6 @@ namespace Osmos.App
         private TimeSpan _lastFrameTime;
         private bool _hasFittedInitialViewport;
         private bool _isCursorInsideCanvas;
-        private bool _isRightPanning;
-        private Point _lastPanPoint;
 
         public MainWindow()
         {
@@ -28,21 +26,21 @@ namespace Osmos.App
 
             GameConfig demoConfig = GameConfig.Default with
             {
-                UniverseRadius = 700f,
-                WinRadius = 38f,
+                UniverseRadius = 600f,
+                WinRadius = 40f,
                 Density = 1f,
-                GravitationalConstant = 450f,
-                SunMass = 12_000f,
+                GravitationalConstant = 300f,
+                SunMass = 10_000f,
                 MinGravityDistance = 20f,
-                PlayerInitialMass = 1_400f,
-                PlayerInitialOrbitRadius = 260f,
-                EnemyCount = 22,
-                EnemyMassMin = 500f,
-                EnemyMassMax = 3_600f,
+                PlayerInitialMass = 2_400f,
+                PlayerInitialOrbitRadius = 245f,
+                EnemyCount = 20,
+                EnemyMassMin = 950f,
+                EnemyMassMax = 5_800f,
                 EnemyOrbitRadiusMin = 140f,
-                EnemyOrbitRadiusMax = 580f,
-                SplitFraction = 0.035f,
-                SplitMinPlayerMass = 220f,
+                EnemyOrbitRadiusMax = 505f,
+                SplitFraction = 0.03f,
+                SplitMinPlayerMass = 300f,
                 SplitEjectionSpeed = 165f,
                 SplitCooldownSeconds = 0.12f,
                 FixedDeltaSeconds = 0.01f,
@@ -65,7 +63,7 @@ namespace Osmos.App
             UpdateHud();
             ShowOverlay(
                 "Force Reception",
-                "Click or hold left mouse button to propel in the opposite direction.\nScroll to zoom · Right-drag to pan · Space to pause",
+                "Click or hold left mouse button to propel in the opposite direction.\nScroll to zoom · Space to pause",
                 "Begin",
                 showLegend: true,
                 Color.FromArgb(120, 148, 196, 255));
@@ -74,7 +72,6 @@ namespace Osmos.App
         public void Restart()
         {
             _input.OnMouseLeftButtonUp();
-            _isRightPanning = false;
             _simulation.Reset();
             _loop.Start();
             OverlayBorder.Visibility = Visibility.Collapsed;
@@ -96,7 +93,7 @@ namespace Osmos.App
                 _loop.Tick(elapsedSeconds);
             }
 
-            bool showAim = _isCursorInsideCanvas && !_isRightPanning && _loop.IsRunning && !_loop.IsPaused;
+            bool showAim = _isCursorInsideCanvas && _loop.IsRunning && !_loop.IsPaused;
             _renderer.SetAimIndicator(_input.CurrentAimDirection, showAim);
             _renderer.Render(_simulation);
             UpdateHud();
@@ -105,7 +102,6 @@ namespace Osmos.App
         private void OnGameEnded(object? sender, GameEndedEventArgs e)
         {
             _input.OnMouseLeftButtonUp();
-            _isRightPanning = false;
             if (WorldCanvas.IsMouseCaptured)
             {
                 WorldCanvas.ReleaseMouseCapture();
@@ -192,20 +188,8 @@ namespace Osmos.App
 
         private void WorldCanvas_MouseMove(object sender, MouseEventArgs e)
         {
-            Point currentPos = e.GetPosition(WorldCanvas);
             _isCursorInsideCanvas = true;
-
-            if (_isRightPanning)
-            {
-                Vector2 delta = new Vector2(
-                    (float)(currentPos.X - _lastPanPoint.X),
-                    (float)(currentPos.Y - _lastPanPoint.Y));
-                _viewport.PanByScreenDelta(delta);
-                _lastPanPoint = currentPos;
-                return;
-            }
-
-            _input.OnMouseMove(currentPos);
+            _input.OnMouseMove(e.GetPosition(WorldCanvas));
         }
 
         private void WorldCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -221,28 +205,12 @@ namespace Osmos.App
 
         private void WorldCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (WorldCanvas.IsMouseCaptured && !_isRightPanning)
+            if (WorldCanvas.IsMouseCaptured)
             {
                 WorldCanvas.ReleaseMouseCapture();
             }
 
             _input.OnMouseLeftButtonUp();
-        }
-
-        private void WorldCanvas_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            _isRightPanning = true;
-            _lastPanPoint = e.GetPosition(WorldCanvas);
-            WorldCanvas.CaptureMouse();
-        }
-
-        private void WorldCanvas_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            _isRightPanning = false;
-            if (WorldCanvas.IsMouseCaptured && !_input.IsLeftMouseHeld)
-            {
-                WorldCanvas.ReleaseMouseCapture();
-            }
         }
 
         private void WorldCanvas_MouseLeave(object sender, MouseEventArgs e)
