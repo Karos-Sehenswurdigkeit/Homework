@@ -1,6 +1,7 @@
 <Solution>
+  <Project Path="Osmos.App/Osmos.App.csproj" />
+  <Project Path="Osmos.Core/Osmos.Core.csproj" />
   <Folder Name="/Osmos.Tests/">
     <Project Path="Osmos.Tests/Osmos.Tests.csproj" />
   </Folder>
-  <Project Path="Osmos.Core/Osmos.Core.csproj" />
 </Solution>
