@@ -17,6 +17,10 @@ public sealed class GameWorld : IGameSimulation
     private const int MaxFallbackRings = 64;
     private const int MinFallbackAngles = 16;
     private const int MaxFallbackAngles = 128;
+    private const float SmallEnemyMaxRatio = 0.85f;
+    private const float NearPlayerOrbitHalfSpan = 35f;
+    private const float NearPlayerAngleMinRad = 0.17453292f; // 10 degrees
+    private const float NearPlayerAngleMaxRad = 0.61086524f; // 35 degrees
 
     private readonly IOrbFactory _factory;
     private readonly IOrbitInitializer _orbitInitializer;
@@ -206,12 +210,15 @@ public sealed class GameWorld : IGameSimulation
         _orbs.Add(_sun);
         _orbs.Add(_player);
 
+        int smallCount = GetSmallEnemyCount(Config.EnemyCount);
         var rng = new Random(Config.RngSeed);
         for (int i = 0; i < Config.EnemyCount; i++)
         {
-            float mass = SampleEnemyMass(rng, i);
+            float mass = SampleEnemyMass(rng, i, smallCount);
             float radius = MathF.Sqrt(mass / (Config.Density * MathF.PI));
-            Vector2 position = SampleNonOverlappingPosition(rng, radius);
+            bool preferNearPlayer = i < Math.Min(2, smallCount);
+            float nearAngleSign = i % 2 == 0 ? 1f : -1f;
+            Vector2 position = SampleNonOverlappingPosition(rng, radius, preferNearPlayer, nearAngleSign);
 
             Orb enemy = _factory.CreateEnemy(Config, position, Vector2.Zero, mass);
             enemy.VelocityXY = _orbitInitializer.ComputeCircularVelocity(enemy, _sun, Config);
@@ -219,15 +226,17 @@ public sealed class GameWorld : IGameSimulation
         }
     }
 
-    private float SampleEnemyMass(Random rng, int enemyIndex)
+    private static int GetSmallEnemyCount(int enemyCount) =>
+        enemyCount >= 2 ? Math.Max(1, enemyCount / 4) : enemyCount;
+
+    private float SampleEnemyMass(Random rng, int enemyIndex, int smallCount)
     {
         int enemyCount = Config.EnemyCount;
-        int smallCount = enemyCount >= 2 ? Math.Max(1, enemyCount / 4) : enemyCount;
 
-        // Early-game food: guarantee ~25% of enemies start strictly smaller than the player.
+        // Early-game food: guarantee ~25% of enemies start clearly smaller than the player.
         if (enemyIndex < smallCount)
         {
-            float upper = MathF.Min(Config.EnemyMassMax, Config.PlayerInitialMass * 0.95f);
+            float upper = MathF.Min(Config.EnemyMassMax, Config.PlayerInitialMass * SmallEnemyMaxRatio);
             return SampleRange(rng, Config.EnemyMassMin, MathF.Max(Config.EnemyMassMin, upper));
         }
 
@@ -254,8 +263,36 @@ public sealed class GameWorld : IGameSimulation
         return SampleRange(rng, largeLower, Config.EnemyMassMax);
     }
 
-    private Vector2 SampleNonOverlappingPosition(Random rng, float candidateRadius)
+    private Vector2 SampleNonOverlappingPosition(
+        Random rng,
+        float candidateRadius,
+        bool preferNearPlayer,
+        float nearAngleSign)
     {
+        if (preferNearPlayer)
+        {
+            float playerOrbitRadius = _player.PositionXY.Length();
+            float playerAngle = MathF.Atan2(_player.PositionXY.Y, _player.PositionXY.X);
+            float nearMinOrbit = MathF.Max(Config.EnemyOrbitRadiusMin, playerOrbitRadius - NearPlayerOrbitHalfSpan);
+            float nearMaxOrbit = MathF.Min(Config.EnemyOrbitRadiusMax, playerOrbitRadius + NearPlayerOrbitHalfSpan);
+
+            if (nearMinOrbit <= nearMaxOrbit)
+            {
+                for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
+                {
+                    float orbitRadius = SampleRange(rng, nearMinOrbit, nearMaxOrbit);
+                    float angleOffset = SampleRange(rng, NearPlayerAngleMinRad, NearPlayerAngleMaxRad) * nearAngleSign;
+                    float angle = playerAngle + angleOffset;
+                    var candidate = new Vector2(orbitRadius * MathF.Cos(angle), orbitRadius * MathF.Sin(angle));
+
+                    if (!HasOverlap(candidate, candidateRadius, SpawnClearancePadding))
+                    {
+                        return candidate;
+                    }
+                }
+            }
+        }
+
         for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
         {
             float orbitRadius = SampleRange(rng, Config.EnemyOrbitRadiusMin, Config.EnemyOrbitRadiusMax);
